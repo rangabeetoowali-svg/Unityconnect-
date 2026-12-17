@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UnityConnect</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#17243b;font-family:Arial,sans-serif}
+header{background:#1265d8;color:white;padding:20px;font-size:24px;font-weight:bold}
+nav{display:flex;overflow:auto;background:white;padding:12px;gap:18px}
+nav a{color:#1265d8;text-decoration:none;white-space:nowrap;font-weight:bold}
+main{padding:16px;max-width:850px;margin:auto}
+.card{background:white;padding:18px;border-radius:14px;margin:14px 0;box-shadow:0 2px 10px #0000000c}
+h2{margin-top:0;color:#1265d8}
+input,textarea,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5e2;border-radius:8px;font-size:15px}
+button{background:#1265d8;color:white;border:0;font-weight:bold}
+#posts p{border-bottom:1px solid #ddd;padding:12px 0}
+</style>
+</head>
+<body>
+<header>🌍 UnityConnect</header>
+<nav>
+<a href="#home">Home</a>
+<a href="#discover">Discover</a>
+<a href="#education">Education</a>
+<a href="#market">Marketplace</a>
+<a href="#profile">Profile</a>
+</nav>
+<main>
+<section id="home" class="card">
+<h2>Welcome to UnityConnect</h2>
+<p>Connect. Learn. Create. Grow.</p>
+<p>Your community for social networking, education, business and opportunities.</p>
+</section>
+<section id="discover" class="card">
+<h2>Community Posts</h2>
+<textarea id="postText" placeholder="What's happening?"></textarea>
+<button onclick="addPost()">Publish Post</button>
+<div id="posts"></div>
+</section>
+<section id="education" class="card">
+<h2>Education & Lesson Plans</h2>
+<input id="lessonTitle" placeholder="Lesson title">
+<textarea id="lessonContent" placeholder="Write your lesson plan"></textarea>
+<button onclick="saveLesson()">Save Lesson Offline</button>
+<div id="lessons"></div>
+</section>
+<section id="market" class="card">
+<h2>Marketplace</h2>
+<input placeholder="Product name">
+<input placeholder="Price">
+<p>Marketplace preview. Seller accounts and payments will be added later.</p>
+</section>
+<section id="profile" class="card">
+<h2>My Profile</h2>
+<input placeholder="Your name">
+<input placeholder="Your biography">
+<p>Profile editing preview.</p>
+</section>
+</main>
+<script>
+function getData(key){return JSON.parse(localStorage.getItem(key)||"[]")}
+function addPost(){
+let input=document.getElementById("postText");
+if(!input.value.trim())return;
+let posts=getData("uc_posts");
+posts.unshift(input.value.trim());
+localStorage.setItem("uc_posts",JSON.stringify(posts));
+input.value="";
+showPosts();
+}
+function showPosts(){
+document.getElementById("posts").innerHTML=getData("uc_posts").map(p=>"<p></p>").join("");
+document.querySelectorAll("#posts p").forEach((el,i)=>el.textContent=getData("uc_posts")[i]);
+}
+function saveLesson(){
+let title=document.getElementById("lessonTitle").value.trim();
+let content=document.getElementById("lessonContent").value.trim();
+if(!title||!content){alert("Enter a title and lesson content");return}
+let lessons=getData("uc_lessons");
+lessons.push({title,content});
+localStorage.setItem("uc_lessons",JSON.stringify(lessons));
+document.getElementById("lessonTitle").value="";
+document.getElementById("lessonContent").value="";
+showLessons();
+alert("Lesson saved on this device");
+}
+function showLessons(){
+document.getElementById("lessons").innerHTML="";
+getData("uc_lessons").forEach(l=>{
+let item=document.createElement("div");
+item.className="card";
+let h=document.createElement("h3");
+h.textContent=l.title;
+let p=document.createElement("p");
+p.textContent=l.content;
+item.append(h,p);
+document.getElementById("lessons").append(item);
+});
+}
+showPosts();
+showLessons();
+</script>
+</body>
+</html>
